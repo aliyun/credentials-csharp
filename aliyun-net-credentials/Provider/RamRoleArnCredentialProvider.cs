@@ -345,7 +345,9 @@ namespace Aliyun.Credentials.Provider
                     ProviderName = string.Format("{0}/{1}", this.GetProviderName(),
                         string.IsNullOrEmpty(previousCredentials.ProviderName)
                             ? CredentialsProvider.GetProviderName()
-                            : previousCredentials.ProviderName)
+                            : previousCredentials.ProviderName),
+                    CredentialPath = CredentialPathUtils.AppendAction(previousCredentials.CredentialPath,
+                        CredentialPathUtils.ActionAssumeRole, CredentialPathUtils.TypeSts)
                 };
                 return new RefreshResult<CredentialModel>(credentialModel, GetStaleTime(expiration));
             }
@@ -407,7 +409,9 @@ namespace Aliyun.Credentials.Provider
                     ProviderName = string.Format("{0}/{1}", this.GetProviderName(),
                         string.IsNullOrEmpty(previousCredentials.ProviderName)
                             ? CredentialsProvider.GetProviderName()
-                            : previousCredentials.ProviderName)
+                            : previousCredentials.ProviderName),
+                    CredentialPath = CredentialPathUtils.AppendAction(previousCredentials.CredentialPath,
+                        CredentialPathUtils.ActionAssumeRole, CredentialPathUtils.TypeSts)
                 };
                 return new RefreshResult<CredentialModel>(credentialModel, GetStaleTime(expiration));
             }

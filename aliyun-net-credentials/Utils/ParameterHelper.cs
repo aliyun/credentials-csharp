@@ -212,5 +212,26 @@ namespace Aliyun.Credentials.Utils
             }
             return obj;
         }
+
+        /// <summary>
+        /// Same resolution as <see cref="ValidateEnvNotEmpty"/> but also reports
+        /// whether the value came from the caller or from the environment, so the
+        /// credential path can tell "p" from "e" and "m".
+        /// </summary>
+        public static string ValidateEnvNotEmptyCounted(string obj, string envVariableName, string paramName,
+            string message, ref int explicitFields, ref int fromEnvFields)
+        {
+            if (string.IsNullOrWhiteSpace(obj))
+            {
+                if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(envVariableName)))
+                {
+                    throw new ArgumentNullException(paramName, message);
+                }
+                fromEnvFields++;
+                return Environment.GetEnvironmentVariable(envVariableName);
+            }
+            explicitFields++;
+            return obj;
+        }
     }
 }

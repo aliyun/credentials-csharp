@@ -298,7 +298,8 @@ namespace Aliyun.Credentials.Provider
                 SecurityToken = securityToken,
                 Expiration = expiration,
                 Type = AuthConstant.Sts,
-                ProviderName = GetProviderName()
+                ProviderName = GetProviderName(),
+                CredentialPath = CredentialPathUtils.SourceParams + "," + CredentialPathUtils.ActionOAuth + "," + CredentialPathUtils.TypeSts
             };
             return new RefreshResult<CredentialModel>(credentialModel, GetStaleTime(expiration));
         }
@@ -378,7 +379,8 @@ namespace Aliyun.Credentials.Provider
                 SecurityToken = securityToken,
                 Expiration = expiration,
                 Type = AuthConstant.Sts,
-                ProviderName = GetProviderName()
+                ProviderName = GetProviderName(),
+                CredentialPath = CredentialPathUtils.SourceParams + "," + CredentialPathUtils.ActionOAuth + "," + CredentialPathUtils.TypeSts
             };
             return new RefreshResult<CredentialModel>(credentialModel, GetStaleTime(expiration));
         }

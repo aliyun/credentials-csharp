@@ -495,7 +495,8 @@ namespace Aliyun.Credentials.Provider
                 SecurityToken = contentSecurityToken,
                 Expiration = expiration,
                 Type = AuthConstant.EcsRamRole,
-                ProviderName = GetProviderName()
+                ProviderName = GetProviderName(),
+                CredentialPath = CredentialPathUtils.SourceInstance + "," + CredentialPathUtils.ActionInstanceRole + "," + CredentialPathUtils.TypeSts
             };
             return new RefreshResult<CredentialModel>.Builder(credentialModel).StaleTime(GetStaleTime(expiration))
                 .PrefetchTime(GetPrefetchTime(expiration)).Build();
@@ -555,7 +556,8 @@ namespace Aliyun.Credentials.Provider
                 SecurityToken = contentSecurityToken,
                 Expiration = expiration,
                 Type = AuthConstant.EcsRamRole,
-                ProviderName = GetProviderName()
+                ProviderName = GetProviderName(),
+                CredentialPath = CredentialPathUtils.SourceInstance + "," + CredentialPathUtils.ActionInstanceRole + "," + CredentialPathUtils.TypeSts
             };
             return new RefreshResult<CredentialModel>.Builder(credentialModel).StaleTime(GetStaleTime(expiration))
                 .PrefetchTime(GetPrefetchTime(expiration)).Build();

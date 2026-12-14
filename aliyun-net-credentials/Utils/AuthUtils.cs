@@ -19,6 +19,7 @@ namespace Aliyun.Credentials.Utils
         private string environmentRoleArn;
         private string environmentOIDCProviderArn;
         private string environmentOIDCTokenFilePath;
+        private string environmentOIDCToken;
         private string environmentCLIProfileDisabled;
         private volatile string environmentCredentialsURI;
         private volatile string disableECSIMDSv1;
@@ -39,6 +40,7 @@ namespace Aliyun.Credentials.Utils
             environmentRoleArn = Environment.GetEnvironmentVariable("ALIBABA_CLOUD_ROLE_ARN") ?? environmentRoleArn;
             environmentOIDCProviderArn = Environment.GetEnvironmentVariable("ALIBABA_CLOUD_OIDC_PROVIDER_ARN") ?? environmentOIDCProviderArn;
             environmentOIDCTokenFilePath = Environment.GetEnvironmentVariable("ALIBABA_CLOUD_OIDC_TOKEN_FILE") ?? environmentOIDCTokenFilePath;
+            environmentOIDCToken = Environment.GetEnvironmentVariable("ALIBABA_CLOUD_OIDC_TOKEN") ?? environmentOIDCToken;
             environmentCLIProfileDisabled = Environment.GetEnvironmentVariable("ALIBABA_CLOUD_CLI_PROFILE_DISABLED") ?? environmentCLIProfileDisabled;
             environmentCredentialsURI = Environment.GetEnvironmentVariable("ALIBABA_CLOUD_CREDENTIALS_URI") ?? environmentCredentialsURI;
             disableECSIMDSv1 = Environment.GetEnvironmentVariable("ALIBABA_CLOUD_IMDSV1_DISABLED") ?? disableECSIMDSv1;
@@ -205,6 +207,13 @@ namespace Aliyun.Credentials.Utils
             get { return authUtils.environmentOIDCTokenFilePath; }
 
             set { authUtils.environmentOIDCTokenFilePath = value; }
+        }
+
+        public static string EnvironmentOIDCToken
+        {
+            get { return authUtils.environmentOIDCToken; }
+
+            set { authUtils.environmentOIDCToken = value; }
         }
 
         public static string EnvironmentRoleArn

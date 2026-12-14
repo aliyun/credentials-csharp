@@ -13,23 +13,23 @@ namespace Aliyun.Credentials.Provider
     {
         private readonly string accessKeyId;
         private readonly string accessKeySecret;
+        private readonly string source;
 
-        public StaticAKCredentialsProvider(Config config)
+        public StaticAKCredentialsProvider(Config config) : this(config.AccessKeyId, config.AccessKeySecret)
         {
-            accessKeyId = ParameterHelper.ValidateEnvNotEmpty(config.AccessKeyId, "ALIBABA_CLOUD_ACCESS_KEY_ID", "AccessKeyId", "AccessKeyId must not be null or empty.");
-            accessKeySecret = ParameterHelper.ValidateEnvNotEmpty(config.AccessKeySecret, "ALIBABA_CLOUD_ACCESS_KEY_SECRET", "AccessKeySecret", "AccessKeySecret must not be null or empty.");
         }
 
         public StaticAKCredentialsProvider(string accessKeyId, string accessKeySecret)
         {
-            this.accessKeyId = ParameterHelper.ValidateEnvNotEmpty(accessKeyId, "ALIBABA_CLOUD_ACCESS_KEY_ID", "AccessKeyId", "AccessKeyId must not be null or empty.");
-            this.accessKeySecret = ParameterHelper.ValidateEnvNotEmpty(accessKeySecret, "ALIBABA_CLOUD_ACCESS_KEY_SECRET", "AccessKeySecret", "AccessKeySecret must not be null or empty.");
+            int explicitFields = 0;
+            int fromEnvFields = 0;
+            this.accessKeyId = ParameterHelper.ValidateEnvNotEmptyCounted(accessKeyId, "ALIBABA_CLOUD_ACCESS_KEY_ID", "AccessKeyId", "AccessKeyId must not be null or empty.", ref explicitFields, ref fromEnvFields);
+            this.accessKeySecret = ParameterHelper.ValidateEnvNotEmptyCounted(accessKeySecret, "ALIBABA_CLOUD_ACCESS_KEY_SECRET", "AccessKeySecret", "AccessKeySecret must not be null or empty.", ref explicitFields, ref fromEnvFields);
+            this.source = CredentialPathUtils.MaterialSource(explicitFields, fromEnvFields);
         }
 
-        public StaticAKCredentialsProvider(Builder builder)
+        public StaticAKCredentialsProvider(Builder builder) : this(builder.accessKeyId, builder.accessKeySecret)
         {
-            this.accessKeyId = ParameterHelper.ValidateEnvNotEmpty(builder.accessKeyId, "ALIBABA_CLOUD_ACCESS_KEY_ID", "AccessKeyId", "AccessKeyId must not be null or empty.");
-            this.accessKeySecret = ParameterHelper.ValidateEnvNotEmpty(builder.accessKeySecret, "ALIBABA_CLOUD_ACCESS_KEY_SECRET", "AccessKeySecret", "AccessKeySecret must not be null or empty.");
         }
 
         public class Builder
@@ -63,7 +63,8 @@ namespace Aliyun.Credentials.Provider
             {
                 AccessKeyId = accessKeyId,
                 AccessKeySecret = accessKeySecret,
-                ProviderName = GetProviderName()
+                ProviderName = GetProviderName(),
+                CredentialPath = CredentialPathUtils.Path(source, null)
             };
         }
 
@@ -75,7 +76,8 @@ namespace Aliyun.Credentials.Provider
             {
                 AccessKeyId = accessKeyId,
                 AccessKeySecret = accessKeySecret,
-                ProviderName = GetProviderName()
+                ProviderName = GetProviderName(),
+                CredentialPath = CredentialPathUtils.Path(source, null)
             };
             });
         }

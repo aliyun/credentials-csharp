@@ -20,6 +20,13 @@ namespace Aliyun.Credentials.Models
 
         public string ProviderName { get; set; }
 
+        /// <summary>
+        /// Ordered credential acquisition path of this snapshot, for example "e,a,r,t".
+        /// An empty value means the producer does not report one and consumers fall
+        /// back to inferring the path from <see cref="ProviderName"/>.
+        /// </summary>
+        public string CredentialPath { get; set; }
+
         public override string ToString()
         {
             return string.Format(

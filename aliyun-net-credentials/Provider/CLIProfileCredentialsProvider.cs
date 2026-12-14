@@ -75,12 +75,23 @@ namespace Aliyun.Credentials.Provider
                 }
             }
             var credentials = this.credentialsProvider.GetCredentials();
+            return WrapCredential(credentials);
+        }
+
+        /// <summary>
+        /// Report the CLI profile as the origin of the material while keeping the
+        /// material type and every action the inner provider observed.
+        /// </summary>
+        internal CredentialModel WrapCredential(CredentialModel credentials)
+        {
             return new CredentialModel
             {
                 AccessKeyId = credentials.AccessKeyId,
                 AccessKeySecret = credentials.AccessKeySecret,
                 SecurityToken = credentials.SecurityToken,
-                ProviderName = string.Format("{0}/{1}", this.GetProviderName(), credentials.ProviderName)
+                ProviderName = string.Format("{0}/{1}", this.GetProviderName(), credentials.ProviderName),
+                CredentialPath = CredentialPathUtils.FromProfile(credentials.CredentialPath,
+                    CredentialPathUtils.SourceCliProfile, credentials.SecurityToken)
             };
         }
 
@@ -112,13 +123,7 @@ namespace Aliyun.Credentials.Provider
                 }
             }
             var credentials = this.credentialsProvider.GetCredentials();
-            return new CredentialModel
-            {
-                AccessKeyId = credentials.AccessKeyId,
-                AccessKeySecret = credentials.AccessKeySecret,
-                SecurityToken = credentials.SecurityToken,
-                ProviderName = string.Format("{0}/{1}", this.GetProviderName(), credentials.ProviderName)
-            };
+            return WrapCredential(credentials);
         }
 
         public async Task<CredentialModel> GetCredentialsAsync()
@@ -149,13 +154,7 @@ namespace Aliyun.Credentials.Provider
                 }
             }
             var credentials = await this.credentialsProvider.GetCredentialsAsync();
-            return new CredentialModel
-            {
-                AccessKeyId = credentials.AccessKeyId,
-                AccessKeySecret = credentials.AccessKeySecret,
-                SecurityToken = credentials.SecurityToken,
-                ProviderName = string.Format("{0}/{1}", this.GetProviderName(), credentials.ProviderName)
-            };
+            return WrapCredential(credentials);
         }
 
         internal string GetProfileName()
@@ -187,11 +186,13 @@ namespace Aliyun.Credentials.Provider
                                     .SecurityToken(profile.GetSecurityToken())
                                     .Build();
                             case "RamRoleArn":
+                                string securityToken = profile.GetSecurityToken();
                                 CredentialModel credentialModel = new CredentialModel
                                 {
                                     AccessKeyId = ParameterHelper.ValidateNotEmpty(profile.GetAccessKeyId(), "AccessKeyId", "AccessKeyId must not be null or empty."),
                                     AccessKeySecret = ParameterHelper.ValidateNotEmpty(profile.GetAccessKeySecret(), "AccessKeySecret", "AccessKeySecret must not be null or empty."),
-                                    Type = AuthConstant.AccessKey
+                                    SecurityToken = securityToken,
+                                    Type = string.IsNullOrEmpty(securityToken) ? AuthConstant.AccessKey : AuthConstant.Sts
                                 };
                                 IAlibabaCloudCredentialsProvider innerProvider = new StaticCredentialsProvider(credentialModel);
                                 return new RamRoleArnCredentialProvider.Builder()
