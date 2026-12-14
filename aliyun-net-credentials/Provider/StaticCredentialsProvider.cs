@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using Aliyun.Credentials.Models;
+using Aliyun.Credentials.Utils;
 
 namespace Aliyun.Credentials.Provider
 {
@@ -14,6 +15,12 @@ namespace Aliyun.Credentials.Provider
 
         public CredentialModel GetCredentials()
         {
+            if (credential != null && string.IsNullOrEmpty(credential.CredentialPath))
+            {
+                // The material was handed in by the caller, so it is reported as
+                // caller parameters unless the snapshot already knows better.
+                credential.CredentialPath = CredentialPathUtils.ParameterPath(credential.Type, credential.SecurityToken);
+            }
             return credential;
         }
 
@@ -21,7 +28,7 @@ namespace Aliyun.Credentials.Provider
         {
             return await Task.Run(() =>
             {
-                return credential;
+                return GetCredentials();
             });
         }
 

@@ -89,7 +89,8 @@ namespace Aliyun.Credentials.Provider
                 SecurityToken = this.credential.SecurityToken,
                 Type = this.credential.Type,
                 Expiration = this.credential.Expiration,
-                ProviderName = GetProviderName()
+                ProviderName = GetProviderName(),
+                CredentialPath = CredentialPathUtils.Path(CredentialPathUtils.SourceExternal, this.credential.SecurityToken)
             };
         }
 
@@ -196,7 +197,8 @@ namespace Aliyun.Credentials.Provider
                 SecurityToken = securityToken,
                 Expiration = expiration,
                 Type = string.IsNullOrEmpty(securityToken) ? AuthConstant.AccessKey : AuthConstant.Sts,
-                ProviderName = GetProviderName()
+                ProviderName = GetProviderName(),
+                CredentialPath = CredentialPathUtils.Path(CredentialPathUtils.SourceExternal, securityToken)
             };
         }
 

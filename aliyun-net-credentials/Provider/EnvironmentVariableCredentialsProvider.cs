@@ -40,7 +40,8 @@ namespace Aliyun.Credentials.Provider
                     AccessKeySecret = accessKeySecret,
                     SecurityToken = securityToken,
                     Type = AuthConstant.Sts,
-                    ProviderName = GetProviderName()
+                    ProviderName = GetProviderName(),
+                    CredentialPath = CredentialPathUtils.SourceEnv + "," + CredentialPathUtils.TypeSts
                 };
             }
 
@@ -49,7 +50,8 @@ namespace Aliyun.Credentials.Provider
                 AccessKeyId = accessKeyId,
                 AccessKeySecret = accessKeySecret,
                 Type = AuthConstant.AccessKey,
-                ProviderName = GetProviderName()
+                ProviderName = GetProviderName(),
+                CredentialPath = CredentialPathUtils.SourceEnv + "," + CredentialPathUtils.TypeAk
             };
         }
 

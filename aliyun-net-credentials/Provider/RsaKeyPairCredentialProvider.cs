@@ -17,6 +17,7 @@ namespace Aliyun.Credentials.Provider
     {
         private int durationSeconds = 3600;
         private string regionId = "cn-hangzhou";
+        private string credentialSource = CredentialPathUtils.SourceParams;
         private int connectTimeout = 1000;
         private int readTimeout = 1000;
 
@@ -30,6 +31,12 @@ namespace Aliyun.Credentials.Provider
         {
             PublicKeyId = ParameterHelper.ValidateNotNull(publicKeyId, "publicKeyId", "PublicKeyId must not be null.");
             PrivateKey = ParameterHelper.ValidateNotNull(privateKey, "privateKey", "PrivateKeyFile must not be null.");
+        }
+
+        internal RsaKeyPairCredentialProvider(string publicKeyId, string privateKey, string credentialSource)
+            : this(publicKeyId, privateKey)
+        {
+            this.credentialSource = credentialSource;
         }
 
         public override RefreshResult<CredentialModel> RefreshCredentials()
@@ -98,7 +105,8 @@ namespace Aliyun.Credentials.Provider
                     AccessKeySecret = sessionAccessKeySecret,
                     Expiration = expiration,
                     Type = AuthConstant.RsaKeyPair,
-                    ProviderName = GetProviderName()
+                    ProviderName = GetProviderName(),
+                    CredentialPath = credentialSource + "," + CredentialPathUtils.ActionRsa + "," + CredentialPathUtils.TypeAk
                 };
                 return new RefreshResult<CredentialModel>(credentialModel, GetStaleTime(expiration));
             }
@@ -149,7 +157,8 @@ namespace Aliyun.Credentials.Provider
                     AccessKeySecret = sessionAccessKeySecret,
                     Expiration = expiration,
                     Type = AuthConstant.RsaKeyPair,
-                    ProviderName = GetProviderName()
+                    ProviderName = GetProviderName(),
+                    CredentialPath = credentialSource + "," + CredentialPathUtils.ActionRsa + "," + CredentialPathUtils.TypeAk
                 };
                 return new RefreshResult<CredentialModel>(credentialModel, GetStaleTime(expiration));
             }

@@ -40,6 +40,19 @@ namespace Aliyun.Credentials.Provider
         private string oidcTokenFilePath;
 
         /// <summary>
+        /// Token supplied as a parameter or through the environment when the
+        /// provider was built. A configured token wins over the token file, which
+        /// is read again on every refresh.
+        /// </summary>
+        private string oidcToken;
+
+        /// <summary>
+        /// Where the token comes from, recorded when the provider is built so the
+        /// acquisition path reports the real source instead of guessing later.
+        /// </summary>
+        private string oidcTokenSource;
+
+        /// <summary>
         /// An identifier for the assumed role session.
         /// </summary>
         private string roleSessionName = "credentials-csharp-" + (DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
@@ -77,6 +90,8 @@ namespace Aliyun.Credentials.Provider
             this.roleArn = ParameterHelper.ValidateEnvNotEmpty(roleArn, "ALIBABA_CLOUD_ROLE_ARN", "roleArn", "RoleArn must not be null or empty.");
             this.oidcProviderArn = ParameterHelper.ValidateEnvNotEmpty(oidcProviderArn, "ALIBABA_CLOUD_OIDC_PROVIDER_ARN", "oidcProviderArn", "OIDCProviderArn must not be null or empty.");
             this.oidcTokenFilePath = ParameterHelper.ValidateEnvNotEmpty(oidcTokenFilePath, "ALIBABA_CLOUD_OIDC_TOKEN_FILE", "oidcTokenFilePath", "OIDCTokenFilePath must not be null or empty.");
+            this.oidcTokenSource = CredentialPathUtils.ResolveOidcTokenSource(null, AuthUtils.EnvironmentOIDCToken,
+                !string.IsNullOrEmpty(oidcTokenFilePath));
         }
 
         [Obsolete("Use builder instead.")]
@@ -106,9 +121,14 @@ namespace Aliyun.Credentials.Provider
             this.oidcProviderArn = string.IsNullOrEmpty(builder.oidcProviderArn)
                 ? Environment.GetEnvironmentVariable("ALIBABA_CLOUD_OIDC_PROVIDER_ARN")
                 : builder.oidcProviderArn;
+            this.oidcToken = string.IsNullOrEmpty(builder.oidcToken)
+                ? AuthUtils.EnvironmentOIDCToken
+                : builder.oidcToken;
             this.oidcTokenFilePath = string.IsNullOrEmpty(builder.oidcTokenFilePath)
                 ? Environment.GetEnvironmentVariable("ALIBABA_CLOUD_OIDC_TOKEN_FILE")
                 : builder.oidcTokenFilePath;
+            this.oidcTokenSource = CredentialPathUtils.ResolveOidcTokenSource(builder.oidcToken,
+                AuthUtils.EnvironmentOIDCToken, !string.IsNullOrEmpty(builder.oidcTokenFilePath));
             this.policy = builder.policy;
             this.STSEndpoint = builder.stsEndpoint;
             if (string.IsNullOrEmpty(builder.stsEndpoint))
@@ -125,6 +145,7 @@ namespace Aliyun.Credentials.Provider
             internal string roleArn;
             internal string oidcProviderArn;
             internal string oidcTokenFilePath;
+            internal string oidcToken;
             internal string policy;
             internal int? connectTimeout;
             internal int? readTimeout;
@@ -164,6 +185,12 @@ namespace Aliyun.Credentials.Provider
             public Builder OIDCTokenFilePath(string oidcTokenFilePath)
             {
                 this.oidcTokenFilePath = oidcTokenFilePath;
+                return this;
+            }
+
+            public Builder OIDCToken(string oidcToken)
+            {
+                this.oidcToken = oidcToken;
                 return this;
             }
 
@@ -233,7 +260,9 @@ namespace Aliyun.Credentials.Provider
 
         private RefreshResult<CredentialModel> GetNewSessionCredentials(IConnClient client)
         {
-            var oidcToken = AuthUtils.GetOIDCToken(oidcTokenFilePath);
+            var oidcToken = string.IsNullOrEmpty(this.oidcToken)
+                ? AuthUtils.GetOIDCToken(oidcTokenFilePath)
+                : this.oidcToken;
             HttpRequest httpRequest = new HttpRequest();
             httpRequest.SetCommonUrlParameters();
             httpRequest.AddUrlParameter("Action", "AssumeRoleWithOIDC");
@@ -291,7 +320,8 @@ namespace Aliyun.Credentials.Provider
                     SecurityToken = DictionaryUtil.Get(credentials, "SecurityToken"),
                     Expiration = expiration,
                     Type = AuthConstant.OIDCRoleArn,
-                    ProviderName = GetProviderName()
+                    ProviderName = GetProviderName(),
+                    CredentialPath = oidcTokenSource + "," + CredentialPathUtils.ActionOidc + "," + CredentialPathUtils.TypeSts
                 };
                 return new RefreshResult<CredentialModel>(credentialModel, GetStaleTime(expiration));
             }
@@ -301,7 +331,9 @@ namespace Aliyun.Credentials.Provider
 
         private async Task<RefreshResult<CredentialModel>> GetNewSessionCredentialsAsync(IConnClient client)
         {
-            var oidcToken = await AuthUtils.GetOIDCTokenAsync(oidcTokenFilePath);
+            var oidcToken = string.IsNullOrEmpty(this.oidcToken)
+                ? await AuthUtils.GetOIDCTokenAsync(oidcTokenFilePath)
+                : this.oidcToken;
             HttpRequest httpRequest = new HttpRequest();
             httpRequest.SetCommonUrlParameters();
             httpRequest.AddUrlParameter("Action", "AssumeRoleWithOIDC");
@@ -359,7 +391,8 @@ namespace Aliyun.Credentials.Provider
                     SecurityToken = DictionaryUtil.Get(credentials, "SecurityToken"),
                     Expiration = expiration,
                     Type = AuthConstant.OIDCRoleArn,
-                    ProviderName = GetProviderName()
+                    ProviderName = GetProviderName(),
+                    CredentialPath = oidcTokenSource + "," + CredentialPathUtils.ActionOidc + "," + CredentialPathUtils.TypeSts
                 };
                 return new RefreshResult<CredentialModel>(credentialModel, GetStaleTime(expiration));
             }

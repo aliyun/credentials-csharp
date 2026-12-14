@@ -89,7 +89,8 @@ namespace Aliyun.Credentials.Provider
                             AccessKeyId = credential.AccessKeyId,
                             AccessKeySecret = credential.AccessKeySecret,
                             SecurityToken = credential.SecurityToken,
-                            ProviderName = string.Format("{0}/{1}", this.GetProviderName(), credential.ProviderName)
+                            ProviderName = string.Format("{0}/{1}", this.GetProviderName(), credential.ProviderName),
+                            CredentialPath = credential.CredentialPath
                         };
                     }
                 }
@@ -123,7 +124,8 @@ namespace Aliyun.Credentials.Provider
                             AccessKeyId = credential.AccessKeyId,
                             AccessKeySecret = credential.AccessKeySecret,
                             SecurityToken = credential.SecurityToken,
-                            ProviderName = string.Format("{0}/{1}", this.GetProviderName(),  credential.ProviderName)
+                            ProviderName = string.Format("{0}/{1}", this.GetProviderName(),  credential.ProviderName),
+                            CredentialPath = credential.CredentialPath
                         };
                     }
                 }

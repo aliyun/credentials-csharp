@@ -90,13 +90,13 @@ namespace Aliyun.Credentials.Provider
             switch (configType)
             {
                 case AuthConstant.IniTypeArn:
-                    return GetSTSAssumeRoleSessionCredentials(clientConfig);
+                    return WrapCredentialPath(GetSTSAssumeRoleSessionCredentials(clientConfig));
                 case AuthConstant.IniTypeKeyPair:
-                    return GetSTSGetSessionAccessKeyCredentials(clientConfig);
+                    return WrapCredentialPath(GetSTSGetSessionAccessKeyCredentials(clientConfig));
                 case AuthConstant.IniTypeRam:
-                    return GetInstanceProfileCredentials(clientConfig);
+                    return WrapCredentialPath(GetInstanceProfileCredentials(clientConfig));
                 case AuthConstant.OIDCRoleArn:
-                    return GetSTSOIDCRoleSessionCredentials(clientConfig);
+                    return WrapCredentialPath(GetSTSOIDCRoleSessionCredentials(clientConfig));
             }
 
             string accessKeyId = clientConfig[AuthConstant.IniAccessKeyId];
@@ -111,7 +111,8 @@ namespace Aliyun.Credentials.Provider
                 AccessKeyId = accessKeyId,
                 AccessKeySecret = accessKeySecret,
                 Type = AuthConstant.AccessKey,
-                ProviderName = "static_ak"
+                ProviderName = "static_ak",
+                CredentialPath = CredentialPathUtils.SourceSdkProfile + "," + CredentialPathUtils.TypeAk
             };
         }
 
@@ -126,13 +127,13 @@ namespace Aliyun.Credentials.Provider
             switch (configType)
             {
                 case AuthConstant.IniTypeArn:
-                    return await GetSTSAssumeRoleSessionCredentialsAsync(clientConfig);
+                    return WrapCredentialPath(await GetSTSAssumeRoleSessionCredentialsAsync(clientConfig));
                 case AuthConstant.IniTypeKeyPair:
-                    return await GetSTSGetSessionAccessKeyCredentialsAsync(clientConfig);
+                    return WrapCredentialPath(await GetSTSGetSessionAccessKeyCredentialsAsync(clientConfig));
                 case AuthConstant.IniTypeRam:
-                    return await GetInstanceProfileCredentialsAsync(clientConfig);
+                    return WrapCredentialPath(await GetInstanceProfileCredentialsAsync(clientConfig));
                 case AuthConstant.OIDCRoleArn:
-                    return await GetSTSOIDCRoleSessionCredentialsAsync(clientConfig);
+                    return WrapCredentialPath(await GetSTSOIDCRoleSessionCredentialsAsync(clientConfig));
             }
 
             string accessKeyId = clientConfig[AuthConstant.IniAccessKeyId];
@@ -147,8 +148,24 @@ namespace Aliyun.Credentials.Provider
                 AccessKeyId = accessKeyId,
                 AccessKeySecret = accessKeySecret,
                 Type = AuthConstant.AccessKey,
-                ProviderName = "static_ak"
+                ProviderName = "static_ak",
+                CredentialPath = CredentialPathUtils.SourceSdkProfile + "," + CredentialPathUtils.TypeAk
             };
+        }
+
+        /// <summary>
+        /// Report the SDK profile as the origin of the material while keeping the
+        /// material type and every action the inner provider observed.
+        /// </summary>
+        internal CredentialModel WrapCredentialPath(CredentialModel credential)
+        {
+            if (credential == null)
+            {
+                return null;
+            }
+            credential.CredentialPath = CredentialPathUtils.FromProfile(credential.CredentialPath,
+                CredentialPathUtils.SourceSdkProfile, credential.SecurityToken);
+            return credential;
         }
 
         public CredentialModel GetSTSAssumeRoleSessionCredentials(Dictionary<string, string> clientConfig)
@@ -235,7 +252,7 @@ namespace Aliyun.Credentials.Provider
                 throw new CredentialException("The configured public_key_id or private_key_file content is empty");
             }
 
-            RsaKeyPairCredentialProvider provider = new RsaKeyPairCredentialProvider(publicKeyId, privateKey);
+            RsaKeyPairCredentialProvider provider = new RsaKeyPairCredentialProvider(publicKeyId, privateKey, CredentialPathUtils.SourceRsaFile);
             return provider.GetCredentials();
         }
 
@@ -254,7 +271,7 @@ namespace Aliyun.Credentials.Provider
                 throw new CredentialException("The configured public_key_id or private_key_file content is empty");
             }
 
-            RsaKeyPairCredentialProvider provider = new RsaKeyPairCredentialProvider(publicKeyId, privateKey);
+            RsaKeyPairCredentialProvider provider = new RsaKeyPairCredentialProvider(publicKeyId, privateKey, CredentialPathUtils.SourceRsaFile);
             return await provider.GetCredentialsAsync();
         }
 
