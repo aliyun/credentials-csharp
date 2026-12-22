@@ -10,7 +10,7 @@ jobs:
   oidc:
     name: OIDC and AssumeRole
     if: github.repository == 'aliyun/credentials-csharp' && !github.event.deleted
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 15
     permissions:
       contents: read
@@ -26,8 +26,8 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '8.x'
-      - run: dotnet build aliyun-net-credentials-integration-tests/
+          dotnet-version: '3.1.x'
+      - run: dotnet build aliyun-net-credentials-integration-tests/ --framework netcoreapp3.1
       - name: Check role configuration
         run: |
           test -n "$ALIBABA_CLOUD_OIDC_PROVIDER_ARN"
@@ -47,7 +47,17 @@ jobs:
         env:
           ALIBABA_CLOUD_OIDC_TOKEN_FILE: ${{ runner.temp }}/sdk-oidc-token
           SDK_OIDC_INTEGRATION: '1'
-        run: dotnet test aliyun-net-credentials-integration-tests/ --no-build
+        run: |
+          dotnet test aliyun-net-credentials-integration-tests/ --framework netcoreapp3.1 --no-build \
+            --results-directory "$RUNNER_TEMP" --logger "trx;LogFileName=oidc.trx"
+          python3 - "$RUNNER_TEMP/oidc.trx" <<'PYTEST'
+          import sys
+          import xml.etree.ElementTree as ET
+          results = ET.parse(sys.argv[1]).findall(".//{*}UnitTestResult")
+          if not any(r.get("testName", "").endswith(".IntegrationOIDCProviderTest")
+                     and r.get("outcome") == "Passed" for r in results):
+              sys.exit("The live OIDC and AssumeRole test did not pass")
+          PYTEST
       - name: Remove temporary token
         if: always()
         run: rm -f "$RUNNER_TEMP/sdk-oidc-token"
